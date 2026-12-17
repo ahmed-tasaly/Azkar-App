@@ -1,2 +1,3 @@
-unused
-exe_output/
+*.exe
+*.zip
+docs/draft

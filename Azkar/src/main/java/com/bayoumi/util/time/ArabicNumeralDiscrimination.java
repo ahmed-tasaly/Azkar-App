@@ -8,6 +8,17 @@ import java.util.ResourceBundle;
  * Helper Methods
  */
 public class ArabicNumeralDiscrimination {
+
+    /**
+     * @param seconds value
+     * @return Arabic String for the numerical discrimination
+     * for seconds
+     */
+    public static String secondsArabicPlurality(ResourceBundle bundle) {
+        return Utility.toUTF(bundle.getString("seconds"));
+    }
+
+
     /**
      * @param minute value
      * @return Arabic String for the numerical discrimination
@@ -82,9 +93,4 @@ public class ArabicNumeralDiscrimination {
     private static boolean isOneOrTwo(int n) {
         return n == 1 || n == 2;
     }
-
-//    public static void main(String[] args) {
-//        System.out.println(hoursArabicPlurality(3));
-//        System.out.println(minutesArabicPlurality(155));
-//    }
 }

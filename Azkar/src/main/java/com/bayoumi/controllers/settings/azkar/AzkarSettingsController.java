@@ -3,9 +3,11 @@ package com.bayoumi.controllers.settings.azkar;
 import com.bayoumi.controllers.settings.SettingsInterface;
 import com.bayoumi.models.azkar.AbsoluteZekr;
 import com.bayoumi.models.settings.*;
+import com.bayoumi.services.statistics.StatisticsService;
+import com.bayoumi.storage.statistics.StatisticsType;
+import com.bayoumi.util.Constants;
 import com.bayoumi.util.Logger;
 import com.bayoumi.util.Utility;
-import com.bayoumi.util.file.FileUtils;
 import com.bayoumi.util.gui.*;
 import com.bayoumi.util.gui.load.Loader;
 import com.bayoumi.util.gui.load.LoaderComponent;
@@ -62,7 +64,7 @@ public class AzkarSettingsController implements Initializable, SettingsInterface
     @FXML
     private JFXButton highFrequency, midFrequency, lowFrequency, rearFrequency;
     @FXML
-    private Spinner<Integer> azkarPeriod, azkarPeriod_hour, morningAzkarTimeSpinner, nightAzkarTimeSpinner;
+    private Spinner<Integer> azkarPeriod, azkarPeriod_hour, morningAzkarTimeSpinner, nightAzkarTimeSpinner, azkarDuration;
     @FXML
     private JFXCheckBox stopAzkar;
     @FXML
@@ -74,26 +76,27 @@ public class AzkarSettingsController implements Initializable, SettingsInterface
     @FXML
     private JFXSlider volumeSlider;
     @FXML
-    private HBox volumeBox;
+    private HBox volumeBox, azkarDurationBox;
     @FXML
     private JFXToggleButton morningAzkarTimeToggle, nightAzkarTimeToggle;
     @FXML
     private Label minPlurality, hourPlurality, choosePeriod, zakrAppearEvery, theSoundAndLocationOfTheAlertForAzkar,
             morningAndNightAzkarTitle, reminderOfMorningAzkarLabel, afterFajrPrayerLabel, reminderOfNightAzkarLabel,
-            afterAsrPrayerLabel, minuteLabelForMorningAzkar, minuteLabelForNightAzkar;
+            afterAsrPrayerLabel, minuteLabelForMorningAzkar, minuteLabelForNightAzkar, secondPlurality, zekrDurationEvery;
 
 
     public void updateBundle(ResourceBundle bundle) {
         this.bundle = bundle;
         hourPlurality.setText(Utility.toUTF(bundle.getString("oneHour")));
         minPlurality.setText(Utility.toUTF(bundle.getString("oneMinute")));
-
+        secondPlurality.setText(Utility.toUTF(bundle.getString("seconds")));
         choosePeriod.setText(Utility.toUTF(bundle.getString("settings.azkar.choosePeriod")));
         highFrequency.setText(Utility.toUTF(bundle.getString("azkar.period.high")));
         midFrequency.setText(Utility.toUTF(bundle.getString("azkar.period.mid")));
         lowFrequency.setText(Utility.toUTF(bundle.getString("azkar.period.low")));
-        rearFrequency.setText(Utility.toUTF(bundle.getString("azkar.period.rear")));
+        rearFrequency.setText(Utility.toUTF(bundle.getString("azkar.period.rare")));
         zakrAppearEvery.setText(Utility.toUTF(bundle.getString("settings.azkar.zakrAppearEvery")) + ":");
+        zekrDurationEvery.setText(Utility.toUTF(bundle.getString("settings.azkar.zekrDurationEvery")) + ":");
         stopAzkar.setText(Utility.toUTF(bundle.getString("settings.azkar.stopTheAutomaticAppearanceOfAzkar")));
         goToAzkarDBButton.setText(Utility.toUTF(bundle.getString("settings.azkar.azkarDatabase")));
         showZekrButton.setText(Utility.toUTF(bundle.getString("settings.azkar.showZekr")));
@@ -118,18 +121,20 @@ public class AzkarSettingsController implements Initializable, SettingsInterface
         updateBundle(LanguageBundle.getInstance().getResourceBundle());
 
         playIcon = new FontAwesomeIconView(FontAwesomeIcon.PLAY);
-        playIcon.setStyle("-fx-fill: -fx-secondary;");
+        playIcon.setStyle("-fx-fill: -fx-reverse-secondary;");
         playIcon.setGlyphSize(30);
         pauseIcon = new FontAwesomeIconView(FontAwesomeIcon.PAUSE);
         pauseIcon.setGlyphSize(30);
-        pauseIcon.setStyle("-fx-fill: -fx-secondary;");
+        pauseIcon.setStyle("-fx-fill: -fx-reverse-secondary;");
 
         periodBox.disableProperty().bind(stopAzkar.selectedProperty());
+        azkarDurationBox.disableProperty().bind(stopAzkar.selectedProperty());
         // init Spinner Values
         IntegerSpinner.init(azkarPeriod);
         IntegerSpinner.init(azkarPeriod_hour);
         azkarPeriod.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 59, 1));
         azkarPeriod_hour.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 23, 0));
+        azkarDuration.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(5, 60, 10, 5));
         azkarPeriod.valueProperty().addListener((observable, oldValue, newValue) -> minPlurality.setText(ArabicNumeralDiscrimination.minutesArabicPlurality(bundle, Integer.parseInt(azkarPeriod.getEditor().getText()))));
         azkarPeriod_hour.valueProperty().addListener((observable, oldValue, newValue) -> hourPlurality.setText(ArabicNumeralDiscrimination.hoursArabicPlurality(bundle, Integer.parseInt(azkarPeriod_hour.getEditor().getText()))));
         azkarPeriod.setOnKeyReleased(event -> minPlurality.setText(ArabicNumeralDiscrimination.minutesArabicPlurality(bundle, Integer.parseInt(azkarPeriod.getEditor().getText()))));
@@ -141,13 +146,15 @@ public class AzkarSettingsController implements Initializable, SettingsInterface
         // init Saved data form DB
         azkarSettings = Settings.getInstance().getAzkarSettings();
         azkarAlarmComboBox.setValue(azkarSettings.getAudioName());
-        azkarAlarmComboBox.setItems(FileUtils.getAudioList());
+        azkarAlarmComboBox.setItems(NotificationAudio.getAudioList());
         playButton.setDisable(azkarAlarmComboBox.getValue().equals("بدون صوت"));
         azkarAlarmComboBox.setOnAction(event -> {
             playButton.setDisable(azkarAlarmComboBox.getValue().equals("بدون صوت"));
             volumeBox.setDisable(azkarAlarmComboBox.getValue().equals("بدون صوت"));
             if (MEDIA_PLAYER != null && MEDIA_PLAYER.getStatus().equals(MediaPlayer.Status.PLAYING)) {
                 MEDIA_PLAYER.stop();
+                MEDIA_PLAYER.dispose(); // Release the resources
+                MEDIA_PLAYER = null;   // Remove reference
                 playButton.setGraphic(playIcon);
                 playButton.setPadding(new Insets(5, 14, 5, 8));
             }
@@ -184,6 +191,7 @@ public class AzkarSettingsController implements Initializable, SettingsInterface
 
         azkarPeriod.getValueFactory().setValue(azkarSettings.getHighPeriod() % 60);
         azkarPeriod_hour.getValueFactory().setValue(azkarSettings.getHighPeriod() / 60);
+        azkarDuration.getValueFactory().setValue(azkarSettings.getAzkarDuration());
 
         morningAzkarTimeSpinner.getValueFactory().setValue(Settings.getInstance().getAzkarSettings().getMorningAzkarReminder());
         nightAzkarTimeSpinner.getValueFactory().setValue(Settings.getInstance().getAzkarSettings().getNightAzkarReminder());
@@ -200,23 +208,25 @@ public class AzkarSettingsController implements Initializable, SettingsInterface
         currentFrequency = highFrequency;
         currentFrequency.getStyleClass().add("frequency-btn-selected");
 
-        ScrollHandler.init(root, scrollPane, 1);
+        ScrollHandler.init(root, scrollPane, 3);
     }
 
     @FXML
     private void play() {
         if (MEDIA_PLAYER != null && MEDIA_PLAYER.getStatus().equals(MediaPlayer.Status.PLAYING)) {
             MEDIA_PLAYER.stop();
+            MEDIA_PLAYER.dispose(); // Release the resources
+            MEDIA_PLAYER = null;   // Remove reference
             playButton.setGraphic(playIcon);
         } else {
             String fileName = azkarAlarmComboBox.getValue();
             Logger.debug(fileName);
             if (!fileName.equals("بدون صوت")) {
                 try {
-                    MEDIA_PLAYER = new MediaPlayer(new Media(new File("jarFiles/audio/" + fileName).toURI().toString()));
+                    MEDIA_PLAYER = new MediaPlayer(new Media(new File(Constants.assetsPath + "/audio/" + fileName).toURI().toString()));
                 } catch (Exception e) {
                     Logger.error(null, e, getClass().getName() + ".play()");
-                    BuilderUI.showOkAlert(Alert.AlertType.ERROR, Utility.toUTF(bundle.getString("errorPlayingAudio")), Utility.toUTF(bundle.getString("dir")).equals("rtl"));
+                    BuilderUI.showOkAlert(Alert.AlertType.ERROR, Utility.toUTF(bundle.getString("errorPlayingAudio")), bundle);
                     return;
                 }
                 MEDIA_PLAYER.setVolume(azkarSettings.getVolume() / 100.0);
@@ -288,22 +298,27 @@ public class AzkarSettingsController implements Initializable, SettingsInterface
         }
     }
 
+
     @FXML
     private void goToNotificationColor() {
         try {
+            StatisticsService.getInstance().increment(StatisticsType.SETTINGS_NOTIFICATION_COLORS_OPENED);
             final LoaderComponent popUp = Loader.getInstance().getPopUp(Locations.ChooseNotificationColor);
             ((ChooseNotificationColorController) popUp.getController()).setData();
             popUp.showAndWait();
         } catch (Exception e) {
-            Logger.error(null, e, getClass().getName() + ".goToAzkar()");
+            Logger.error(null, e, getClass().getName() + ".goToNotificationColor()");
         }
     }
 
     @FXML
     private void goToAzkar() {
         try {
-            Stage stage = new Stage();
-            stage.setScene(new Scene(FXMLLoader.load(Objects.requireNonNull(getClass().getResource(Locations.AbsoluteAzkar.toString())))));
+            StatisticsService.getInstance().increment(StatisticsType.SETTINGS_AZKAR_DB_OPENED);
+            final Stage stage = new Stage();
+            final Scene scene = new Scene(FXMLLoader.load(Objects.requireNonNull(getClass().getResource(Locations.AbsoluteAzkar.toString()))));
+            scene.getStylesheets().setAll(Settings.getInstance().getThemeFilesCSS());
+            stage.setScene(scene);
             HelperMethods.SetIcon(stage);
             stage.initModality(Modality.APPLICATION_MODAL);
             stage.showAndWait();
@@ -352,7 +367,7 @@ public class AzkarSettingsController implements Initializable, SettingsInterface
                 Notification.create(new NotificationContent(AbsoluteZekr.absoluteZekrObservableList.get(
                                 new Random().nextInt(AbsoluteZekr.absoluteZekrObservableList.size())).getText(),
                                 image),
-                        10,
+                        azkarSettings.getAzkarDuration(),
                         notificationSettings.getPosition(),
                         null,
                         new NotificationAudio(Settings.getInstance().getAzkarSettings().getAudioName(), Settings.getInstance().getAzkarSettings().getVolume()));
@@ -431,6 +446,12 @@ public class AzkarSettingsController implements Initializable, SettingsInterface
         } else {
             toggleButton.setText(Utility.toUTF(bundle.getString("settings.azkar.noReminder")));
         }
+    }
+
+    @FXML
+    private void onAzkarDurationChange() {
+        secondPlurality.setText(ArabicNumeralDiscrimination.secondsArabicPlurality(bundle));
+        azkarSettings.setAzkarDuration(azkarDuration.getValueFactory().getValue());
     }
 
 }

@@ -1,10 +1,10 @@
 package com.bayoumi.models.settings;
 
-import com.bayoumi.models.preferences.Preferences;
-import com.bayoumi.models.preferences.PreferencesType;
+import com.bayoumi.models.Muezzin;
+import com.bayoumi.storage.DatabaseManager;
+import com.bayoumi.storage.preferences.Preferences;
+import com.bayoumi.storage.preferences.PreferencesType;
 import com.bayoumi.util.Logger;
-import com.bayoumi.util.db.DatabaseManager;
-import com.bayoumi.util.file.FileUtils;
 import javafx.util.StringConverter;
 
 import java.sql.ResultSet;
@@ -22,6 +22,14 @@ public class PrayerTimeSettings extends Observable {
     private double longitude;
     private String adhanAudio;
     private boolean isManualLocationSelected;
+    private int fajrAdjustment;
+    private int sunriseAdjustment;
+    private int dhuhrAdjustment;
+    private int asrAdjustment;
+    private int maghribAdjustment;
+    private int ishaAdjustment;
+    private boolean isPrayersReminderStopped;
+
 
     protected PrayerTimeSettings() {
         loadSettings();
@@ -37,6 +45,13 @@ public class PrayerTimeSettings extends Observable {
         this.longitude = Preferences.getInstance().getDouble(PreferencesType.LONGITUDE);
         this.adhanAudio = Preferences.getInstance().get(PreferencesType.ADHAN_AUDIO);
         this.isManualLocationSelected = Preferences.getInstance().getBoolean(PreferencesType.IS_MANUAL_LOCATION_SELECTED);
+        this.fajrAdjustment = Preferences.getInstance().getInt(PreferencesType.FAJR_ADJUSTMENT);
+        this.sunriseAdjustment = Preferences.getInstance().getInt(PreferencesType.SUNRISE_ADJUSTMENT);
+        this.dhuhrAdjustment = Preferences.getInstance().getInt(PreferencesType.DHUHR_ADJUSTMENT);
+        this.asrAdjustment = Preferences.getInstance().getInt(PreferencesType.ASR_ADJUSTMENT);
+        this.maghribAdjustment = Preferences.getInstance().getInt(PreferencesType.MAGHRIB_ADJUSTMENT);
+        this.ishaAdjustment = Preferences.getInstance().getInt(PreferencesType.ISHAA_ADJUSTMENT);
+        this.isPrayersReminderStopped = Preferences.getInstance().getBoolean(PreferencesType.IS_PRAYERS_REMINDER_STOPPED);
     }
 
     public void handleNotifyObservers() {
@@ -123,7 +138,7 @@ public class PrayerTimeSettings extends Observable {
     }
 
     public String getAdhanAudio() {
-        if (FileUtils.getAdhanFilesNames().contains(adhanAudio)) {
+        if (Muezzin.getAdhanFilesNames().contains(adhanAudio)) {
             return adhanAudio;
         }
         return "";
@@ -136,6 +151,18 @@ public class PrayerTimeSettings extends Observable {
         Preferences.getInstance().set(PreferencesType.ADHAN_AUDIO, adhanAudio);
     }
 
+    public boolean isPrayersReminderStopped() {
+        return isPrayersReminderStopped;
+    }
+
+    public void setPrayersReminderStopped(boolean prayersReminderStopped) {
+        // 1. set value to local variable
+        isPrayersReminderStopped = prayersReminderStopped;
+        // 2. save value to DB
+        Preferences.getInstance().set(PreferencesType.IS_PRAYERS_REMINDER_STOPPED, prayersReminderStopped + "");
+        handleNotifyObservers();
+    }
+
     public boolean isManualLocationSelected() {
         return isManualLocationSelected;
     }
@@ -145,6 +172,66 @@ public class PrayerTimeSettings extends Observable {
         isManualLocationSelected = manualLocationSelected;
         // 2. save value to DB
         Preferences.getInstance().set(PreferencesType.IS_MANUAL_LOCATION_SELECTED, manualLocationSelected + "");
+    }
+
+    public int getFajrAdjustment() {
+        return fajrAdjustment;
+    }
+
+    public void setFajrAdjustment(int fajrAdjustment) {
+
+        this.fajrAdjustment = fajrAdjustment;
+        Preferences.getInstance().set(PreferencesType.FAJR_ADJUSTMENT, fajrAdjustment + "");
+    }
+
+    public int getSunriseAdjustment() {
+        return sunriseAdjustment;
+    }
+
+    public void setSunriseAdjustment(int sunriseAdjustment) {
+
+        this.sunriseAdjustment = sunriseAdjustment;
+        Preferences.getInstance().set(PreferencesType.SUNRISE_ADJUSTMENT, sunriseAdjustment + "");
+    }
+
+    public int getDhuhrAdjustment() {
+        return dhuhrAdjustment;
+    }
+
+    public void setDhuhrAdjustment(int dhuhrAdjustment) {
+
+        this.dhuhrAdjustment = dhuhrAdjustment;
+        Preferences.getInstance().set(PreferencesType.DHUHR_ADJUSTMENT, dhuhrAdjustment + "");
+    }
+
+    public int getAsrAdjustment() {
+        return asrAdjustment;
+    }
+
+    public void setAsrAdjustment(int asrAdjustment) {
+
+        this.asrAdjustment = asrAdjustment;
+        Preferences.getInstance().set(PreferencesType.ASR_ADJUSTMENT, asrAdjustment + "");
+    }
+
+    public int getMaghribAdjustment() {
+        return maghribAdjustment;
+    }
+
+    public void setMaghribAdjustment(int maghribAdjustment) {
+
+        this.maghribAdjustment = maghribAdjustment;
+        Preferences.getInstance().set(PreferencesType.MAGHRIB_ADJUSTMENT, maghribAdjustment + "");
+    }
+
+    public int getIshaAdjustment() {
+        return ishaAdjustment;
+    }
+
+    public void setIshaAdjustment(int ishaAdjustment) {
+
+        this.ishaAdjustment = ishaAdjustment;
+        Preferences.getInstance().set(PreferencesType.ISHAA_ADJUSTMENT, ishaAdjustment + "");
     }
 
     @Override
@@ -159,6 +246,12 @@ public class PrayerTimeSettings extends Observable {
                 ", longitude=" + longitude +
                 ", adhanAudio='" + adhanAudio + '\'' +
                 ", isManualLocationSelected=" + isManualLocationSelected +
+                ", fajrAdjustment=" + fajrAdjustment +
+                ", sunriseAdjustment=" + sunriseAdjustment +
+                ", asrAdjustment=" + asrAdjustment +
+                ", maghribAdjustment=" + maghribAdjustment +
+                ", ishaAdjustment=" + ishaAdjustment +
+                ", isPrayersReminderStopped=" + isPrayersReminderStopped +
                 '}';
     }
 
@@ -175,16 +268,19 @@ public class PrayerTimeSettings extends Observable {
             this.value = value;
         }
 
-        public static StringConverter<Method> getStringConverter(boolean isArabic) {
+        public static StringConverter<Method> getStringConverter() {
             return new StringConverter<Method>() {
                 @Override
                 public String toString(Method object) {
-                    return isArabic ? object.getArabicName() : object.getEnglishName();
+                    if (Settings.getInstance().getLanguage().equals(Language.Arabic)) {
+                        return object.getArabicName();
+                    }
+                    return object.getEnglishName();
                 }
 
                 @Override
                 public Method fromString(String string) {
-                    return null;
+                    return Method.getMethodByValue(string);
                 }
             };
         }

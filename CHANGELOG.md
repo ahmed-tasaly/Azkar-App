@@ -1,19 +1,53 @@
 <h1 align=center>📜 Changelog - سجل التغيير</h1>
 <p align=center>سجل التغيير هو ملف يحتوي على قائمة مرتبة ترتيبًا زمنيًا بالتغييرات الملحوظة لكل إصدار من المشروع.</p>
 
-## [Unreleased](https://github.com/AbdelrahmanBayoumi/Azkar-App/compare/1.2.8...HEAD)
+## [Unreleased](https://github.com/AbdelrahmanBayoumi/Azkar-App/compare/1.3.0...HEAD)
+
+## [1.3.0](https://github.com/AbdelrahmanBayoumi/Azkar-App/releases/tag/1.3.0) - 2025-05-06
+
+### Add
+
+- 🌙 Ability to switch between light and dark modes [#4](https://github.com/AbdelrahmanBayoumi/Azkar-App/issues/4)
+  - 🎨 Add options to restore default notification colors
+- 🎨 Add Option to change notification color (background, text, and border)
+- 🔊 Ability to upload custom Adhan (أذان) audio files [#41](https://github.com/AbdelrahmanBayoumi/Azkar-App/issues/41) and this also closes [#49](https://github.com/AbdelrahmanBayoumi/Azkar-App/issues/49) because the user now able to upload any Adhan (أذان) audio file he want.
+- 🕌 Add Toggle to Enable/Disable Prayer Reminders [#79](https://github.com/AbdelrahmanBayoumi/Azkar-App/issues/79)
+
+### Enhancement
+
+- 🛠️ Enhanced code structure and performance.
+- 🛠️ Refactor Sentry integration
+- 🛠️ Update install4j: delete `jarFiles` when uninstall
+- 🛠️ Change Other Timings `مواقيت اخرى` to Night Timings `مواقيت الليل`
+
+[Full Changelog](https://github.com/AbdelrahmanBayoumi/Azkar-App/compare/1.2.9...1.3.0)
+
+## [1.2.9](https://github.com/AbdelrahmanBayoumi/Azkar-App/releases/tag/1.2.9) - 2024-10-08
+
+### Add
+
+- 🔊 Ability to change Adhan Volume [#39](https://github.com/AbdelrahmanBayoumi/Azkar-App/issues/39)
+- ⏳ Ability to configure the duration for which the notification stays on the screen. [#57](https://github.com/AbdelrahmanBayoumi/Azkar-App/issues/57)
+- 🕰️ Added the ability to adjust prayer times by specifying an adjustment value (in minutes), allowing users to add or subtract minutes from the calculated prayer times before displaying the final result [#30](https://github.com/AbdelrahmanBayoumi/Azkar-App/issues/30)
+
+### Fix
+
+- 🔄 Fix repeated Azkar notifications that were shown in a random order by implementing a sequential tracking mechanism, ensuring notifications display in the correct order and loop back after the last item [#70](https://github.com/AbdelrahmanBayoumi/Azkar-App/issues/70)
+- 🌍 Fix wrong selection of Cities like in Damascus, Syria [#72](https://github.com/AbdelrahmanBayoumi/Azkar-App/issues/72)
+
+[Full Changelog](https://github.com/AbdelrahmanBayoumi/Azkar-App/compare/1.2.8...1.2.9)
 
 ## [1.2.8](https://github.com/AbdelrahmanBayoumi/Azkar-App/releases/tag/1.2.8) - 2024-07-06
 
 ### Add
 
-- 📅 Display elapsed time since the current prayer for up to 30 minutes from the Adhan. 
+- 📅 Display elapsed time since the current prayer for up to 30 minutes from the Adhan.
 - 📜 Added Morning and Evening Adhkar in English and Arabic, with audio, Fadl, frequency, translation, and transliteration. [#33](https://github.com/AbdelrahmanBayoumi/Azkar-App/issues/33)
 
 ### Enhancement
 
-- 🛠️ Enhanced code structure and performance. 
-- 🔄 Timed Adhkar settings now save and reflect font size changes instantly.  [#51](https://github.com/AbdelrahmanBayoumi/Azkar-App/issues/51)
+- 🛠️ Enhanced code structure and performance.
+- 🔄 Timed Adhkar settings now save and reflect font size changes instantly. [#51](https://github.com/AbdelrahmanBayoumi/Azkar-App/issues/51)
 - 📌 Notification now is shown above the taskbar in Windows. [#56](https://github.com/AbdelrahmanBayoumi/Azkar-App/issues/56)
 
 ### Fix

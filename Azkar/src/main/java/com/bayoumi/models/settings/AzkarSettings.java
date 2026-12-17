@@ -1,8 +1,8 @@
 package com.bayoumi.models.settings;
 
-import com.bayoumi.models.preferences.Preferences;
-import com.bayoumi.models.preferences.PreferencesType;
-import com.bayoumi.util.file.FileUtils;
+import com.bayoumi.storage.preferences.Preferences;
+import com.bayoumi.storage.preferences.PreferencesType;
+import com.bayoumi.util.gui.notfication.NotificationAudio;
 
 import java.util.Observable;
 
@@ -19,7 +19,8 @@ public class AzkarSettings extends Observable {
     private boolean isStopped;
     private int volume;
     private int timedAzkarFontSize;
-
+    private int prayerVolume;
+    private int azkarDuration;
 
     protected AzkarSettings() {
         loadSettings();
@@ -37,7 +38,10 @@ public class AzkarSettings extends Observable {
         this.isStopped = Preferences.getInstance().getBoolean(PreferencesType.IS_AZKAR_STOPPED);
         this.selectedPeriod = Preferences.getInstance().get(PreferencesType.SELECTED_PERIOD);
         this.volume = Preferences.getInstance().getInt(PreferencesType.VOLUME);
+        this.prayerVolume = Preferences.getInstance().getInt(PreferencesType.PRAYER_VOLUME);
         this.timedAzkarFontSize = Preferences.getInstance().getInt(PreferencesType.TIMED_AZKAR_FONT_SIZE);
+        this.azkarDuration = Preferences.getInstance().getInt(PreferencesType.AZKAR_DURATION);
+
     }
 
     public int getTimedAzkarFontSize() {
@@ -85,7 +89,7 @@ public class AzkarSettings extends Observable {
     }
 
     public String getAudioName() {
-        if (FileUtils.getAudioList().contains(audioName)) {
+        if (NotificationAudio.getAudioList().contains(audioName)) {
             return audioName;
         }
         return "بدون صوت";
@@ -171,6 +175,18 @@ public class AzkarSettings extends Observable {
         Preferences.getInstance().set(PreferencesType.SELECTED_PERIOD, selectedPeriod);
     }
 
+    public int getAzkarDuration() {
+        return azkarDuration;
+    }
+
+    public void setAzkarDuration(int azkarDuration) {
+        setChanged();
+        // 1. set value to local variable
+        this.azkarDuration = azkarDuration;
+        // 2. save value to DB
+        Preferences.getInstance().set(PreferencesType.AZKAR_DURATION, azkarDuration + "");
+    }
+
     public int getVolume() {
         return volume;
     }
@@ -181,6 +197,18 @@ public class AzkarSettings extends Observable {
         this.volume = volume;
         // 2. save value to DB
         Preferences.getInstance().set(PreferencesType.VOLUME, volume + "");
+    }
+
+    public int getPrayerVolume() {
+        return prayerVolume;
+    }
+
+    public void setPrayerVolume(int volume) {
+        setChanged();
+        // 1. set value to local variable
+        this.prayerVolume = volume;
+        // 2. save value to DB
+        Preferences.getInstance().set(PreferencesType.PRAYER_VOLUME, volume + "");
     }
 
     @Override
@@ -196,6 +224,8 @@ public class AzkarSettings extends Observable {
                 ", rearPeriod=" + rearPeriod +
                 ", isStopped=" + isStopped +
                 ", volume=" + volume +
+                ", prayerVolume=" + prayerVolume +
+
                 '}';
     }
 

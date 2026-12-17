@@ -6,6 +6,8 @@ import com.batoulapps.adhan.SunnahTimes;
 import com.bayoumi.Launcher;
 import com.bayoumi.models.settings.LanguageBundle;
 import com.bayoumi.models.settings.Settings;
+import com.bayoumi.services.statistics.StatisticsService;
+import com.bayoumi.storage.statistics.StatisticsType;
 import com.bayoumi.util.Logger;
 import com.bayoumi.util.Utility;
 import com.bayoumi.util.prayertimes.PrayerTimesUtil;
@@ -47,7 +49,7 @@ public class PrayerTimesController implements Initializable {
     @FXML
     private HBox fajrBox, sunriseBox, dhuhrBox, asrBox, maghribBox, ishaBox, currentPrayerBox;
     @FXML
-    private Label fajrText, sunriseText, dhuhrText, asrText, maghribText, ishaText, lastThirdOfTheNightTimeText, middleOfTheNightTimeText, otherTimings;
+    private Label fajrText, sunriseText, dhuhrText, asrText, maghribText, ishaText, lastThirdOfTheNightTimeText, middleOfTheNightTimeText, nightTimings;
     @FXML
     private Label fajrTime, sunriseTime, dhuhrTime, asrTime, maghribTime, ishaTime;
 
@@ -110,7 +112,7 @@ public class PrayerTimesController implements Initializable {
         asrText.setText(Utility.toUTF(bundle.getString("asr")));
         maghribText.setText(Utility.toUTF(bundle.getString("maghrib")));
         ishaText.setText(Utility.toUTF(bundle.getString("isha")));
-        otherTimings.setText(Utility.toUTF(bundle.getString("otherTimings")));
+        nightTimings.setText(Utility.toUTF(bundle.getString("nightTimings")));
         lastThirdOfTheNightTimeText.setText(Utility.toUTF(bundle.getString("lastThirdOfTheNightTime")));
         middleOfTheNightTimeText.setText(Utility.toUTF(bundle.getString("middleOfTheNightTime")));
     }
@@ -188,6 +190,7 @@ public class PrayerTimesController implements Initializable {
 
     @FXML
     private void openSunnahBox() {
+        StatisticsService.getInstance().increment(StatisticsType.PRAYER_TIMES_OTHER_OPENED);
         sunnahBox.setVisible(true);
     }
 
